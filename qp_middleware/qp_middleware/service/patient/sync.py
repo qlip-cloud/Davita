@@ -8,6 +8,8 @@ from qp_middleware.qp_middleware.service.util.sync import get_response, persist
 
 #URL = "https://api.businesscentral.dynamics.com/v2.0/a1af66a5-d7b4-43a1-9663-3f02fecf8060/MIDDLEWARE/ODataV4/Company(%27DAVITA%27)/ListadoPacientesDavita"
 
+MAX_DETAIL_IDS = 500
+
 @frappe.whitelist()
 def handler(setup_list_code):
 
@@ -90,7 +92,7 @@ def sync(sync_log_name, setup_list_code):
 
         frappe.db.commit()
 
-        total, total_created, total_repeat, errors, total_error = import_patients(setup_list_code)
+        total, total_created, total_repeat, errors, total_error, total_skipped = import_patients(setup_list_code)
 
         sync_log.total = total
 
@@ -99,6 +101,8 @@ def sync(sync_log_name, setup_list_code):
         sync_log.patient_repeated = total_repeat
 
         sync_log.patient_error = total_error
+
+        sync_log.patient_skipped = total_skipped
 
         sync_log.error = errors
 
@@ -134,13 +138,17 @@ def import_patients(setup_list_code):
     
     list_group_code = frappe.db.get_list('qp_md_Patient', pluck='group_code')
 
-    error_group = []
+    error_group = {}
+
+    skipped_numbers = []
 
     new_group_code = set()
 
     total_repeat = 0
 
     total_error = 0
+
+    total_skipped = 0
 
     for iter in response_json["value"]:
 
@@ -168,13 +176,15 @@ def import_patients(setup_list_code):
 
                     total_repeat += 1
 
-                #else:
+            else:
 
-                    #values.append((group_code, tipo_identificacion, iter.get('Municipio', ""), iter.get('zonaTerritorial', ""), now(), now(), 'Administrator', 'Administrator'))
+                total_skipped += 1
+
+                skipped_numbers.append(numero_identificacion or str(iter.get('numeroIdentificacion', "")))
         
         else:
 
-            error_group.append(iter['tipoIdentificacion'])
+            error_group.setdefault(iter['tipoIdentificacion'], []).append(numero_identificacion or str(iter.get('numeroIdentificacion', "")))
 
             total_error += 1
 
@@ -187,12 +197,38 @@ def import_patients(setup_list_code):
         
         persist(table, fields, values)
 
-    error = ""
+    error = build_import_error(error_group, skipped_numbers)
+
+    return len(response_json["value"]), len(values), total_repeat, error, total_error, total_skipped
+
+def build_import_error(error_group, skipped_numbers):
+
+    lines = []
 
     if error_group:
 
-        error_group = list(set(error_group))
+        details = []
 
-        error = "Estos tipos de identificacion no esta configurado: {}".format(str(error_group).replace("[", "").replace("]", ""))
+        for tipo, numeros in error_group.items():
 
-    return len(response_json["value"]), len(values), total_repeat, error, total_error
+            detalle = "'{}' ({}): {}".format(tipo, len(numeros), ", ".join(numeros[:MAX_DETAIL_IDS]))
+
+            if len(numeros) > MAX_DETAIL_IDS:
+
+                detalle += " ... (+{})".format(len(numeros) - MAX_DETAIL_IDS)
+
+            details.append(detalle)
+
+        lines.append("Tipos de identificacion no configurados: " + "; ".join(details))
+
+    if skipped_numbers:
+
+        detalle = "Pacientes sin tipo de usuario ({}): {}".format(len(skipped_numbers), ", ".join(skipped_numbers[:MAX_DETAIL_IDS]))
+
+        if len(skipped_numbers) > MAX_DETAIL_IDS:
+
+            detalle += " ... (+{})".format(len(skipped_numbers) - MAX_DETAIL_IDS)
+
+        lines.append(detalle)
+
+    return "\n".join(lines)
