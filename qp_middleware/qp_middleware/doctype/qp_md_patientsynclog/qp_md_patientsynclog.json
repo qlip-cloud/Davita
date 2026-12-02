@@ -5,6 +5,9 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "triggered_by",
+  "operation",
+  "setup",
   "total",
   "sbsectotal",
   "patient_created",
@@ -24,6 +27,28 @@
   "error"
  ],
  "fields": [
+  {
+   "fieldname": "triggered_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Disparado por",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Operacion",
+   "options": "\nImport\nExport",
+   "read_only": 1
+  },
+  {
+   "fieldname": "setup",
+   "fieldtype": "Data",
+   "label": "Setup",
+   "read_only": 1
+  },
   {
    "fieldname": "start_date",
    "fieldtype": "Datetime",
@@ -128,7 +153,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-14 13:31:08.256698",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Qp Middleware",
  "name": "qp_md_PatientSyncLog",
