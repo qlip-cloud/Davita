@@ -8,6 +8,7 @@
  "field_order": [
   "code",
   "title",
+  "region",
   "code_servinte",
   "code_location"
  ],
@@ -28,6 +29,13 @@
    "label": "title"
   },
   {
+   "fieldname": "region",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Región",
+   "options": "qp_SP_Region"
+  },
+  {
    "fieldname": "code_servinte",
    "fieldtype": "Data",
    "label": "code_servinte"
@@ -40,7 +48,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-23 08:40:41.731116",
+ "modified": "2026-12-17 22:45:00.000000",
  "modified_by": "Administrator",
  "module": "Qp Middleware",
  "name": "qp_md_headquarter",
