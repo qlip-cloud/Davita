@@ -39,7 +39,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Resquest",
-   "options": "POST\nGET\nPATH"
+   "options": "POST\nGET\nPATH\nDELETE"
   },
   {
    "fetch_from": "setup.enviroment",
@@ -75,7 +75,7 @@
   ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-13 18:02:52.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Qp Middleware",
  "name": "qp_md_Endpoint",
